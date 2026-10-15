@@ -7438,3 +7438,17 @@ RAW: {
 }
 PARSED: {'intent': 'knowledge', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': None, 'limit': None}
 
+ERROR: Error code: 404 - {'error': {'message': 'The model `llama-3.1-8b-instant` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'code': 'model_not_found'}}
+Q: Wilayah mana yang paling sering gempa?
+RAW: None
+
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: halo
+RAW: None
+
+SUCCESS
+Q: wilayah mana yang paling sering gempa?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":null,"filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"place","order_by":"count","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'place', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
+

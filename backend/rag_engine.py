@@ -9,7 +9,7 @@ load_dotenv()
 
 # ─── Groq Client ─────────────────────────────────────────────────────────────
 groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-GROQ_MODEL = "llama-3.1-8b-instant"  # model aktif Groq
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
 # ─── Kolom aman untuk ORDER BY (whitelist anti SQL injection) ─────────────────
 SAFE_COLUMNS = {"magnitude", "depth", "year", "month", "count", "avg_magnitude", "date"}
