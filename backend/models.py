@@ -14,7 +14,7 @@ class ChatResponse(BaseModel):
     session_id: str
     answer: str
     validated: bool = False
-    source: Optional[str] = "supabase"
+    source: Optional[str] = "database"
     method: Optional[str] = "sql-comparison"
     sql_query: Optional[str] = None
     data_count: Optional[int] = 0

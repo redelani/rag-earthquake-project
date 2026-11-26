@@ -126,7 +126,7 @@ def chat(request: ChatRequest):
         "session_id": session_id,
         "answer": result["answer"],
         "validated": result.get("validated", False),
-        "source": result.get("source", "supabase"),
+        "source": result.get("source", "database"),
         "method": result.get("method", "sql-comparison"),
         "sql_query": result.get("sql_query"),
         "data_count": result.get("data_count", 0),

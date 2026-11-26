@@ -1,15 +1,46 @@
 import os
 import json
 import re
+import time
+import groq
 from groq import Groq
 from dotenv import load_dotenv
 from database import execute_query
 
 load_dotenv()
 
-# ─── Groq Client ─────────────────────────────────────────────────────────────
-groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+# ─── Groq Client(s) ──────────────────────────────────────────────────────────
+# Batas kuota Groq dihitung per ORGANISASI (akun) dan per MODEL, bukan per API key.
+# Jadi saat kuota habis, sistem mencoba (berurutan):
+#   1. model utama dengan key berikutnya (hanya berguna jika key dari akun/organisasi lain)
+#   2. model cadangan (GROQ_FALLBACK_MODELS), yang punya kuota terpisah
+#
+# .env:
+#   GROQ_API_KEY=gsk_...                      (key utama)
+#   GROQ_API_KEYS=gsk_aaa,gsk_bbb             (opsional, beberapa key dipisah koma)
+#   GROQ_MODEL=openai/gpt-oss-20b             (model utama)
+#   GROQ_FALLBACK_MODELS=openai/gpt-oss-120b,qwen/qwen3.8-27b   (opsional; "" = tanpa cadangan)
+
+def _split_env(name: str) -> list[str]:
+    return [v.strip() for v in (os.getenv(name) or "").split(",") if v.strip()]
+
+GROQ_API_KEYS = list(dict.fromkeys(_split_env("GROQ_API_KEY") + _split_env("GROQ_API_KEYS")))
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+_fallback_env = os.getenv("GROQ_FALLBACK_MODELS")
+GROQ_FALLBACK_MODELS = (_split_env("GROQ_FALLBACK_MODELS") if _fallback_env is not None
+                        else ["openai/gpt-oss-120b", "qwen/qwen3.8-27b"])
+GROQ_MODELS = list(dict.fromkeys([GROQ_MODEL] + GROQ_FALLBACK_MODELS))
+
+# max_retries=0: saat kena limit, langsung pindah ke key/model berikutnya
+# daripada menunggu (SDK default menunggu & mengulang, bisa ~40 detik).
+_groq_clients = [Groq(api_key=k, max_retries=0) for k in GROQ_API_KEYS] or [Groq(max_retries=0)]
+groq_client = _groq_clients[0]  # kompatibilitas dengan kode/script lama
+
+# (index key, model) -> waktu (epoch) sampai kombinasi ini boleh dicoba lagi
+_cooldown_until: dict[tuple[int, str], float] = {}
+DEFAULT_COOLDOWN_SECONDS = 60
+
+print(f"[CONFIG] Groq: {len(_groq_clients)} key, model berurutan: {GROQ_MODELS}")
 
 # ─── Kolom aman untuk ORDER BY (whitelist anti SQL injection) ─────────────────
 SAFE_COLUMNS = {"magnitude", "depth", "year", "month", "count", "avg_magnitude", "date"}
@@ -36,29 +67,84 @@ NUMERIC_TOLERANCE = 0.15  # Sedikit lebih longgar untuk mengakomodasi pembulatan
 
 # ─── Helper: call Groq ────────────────────────────────────────────────────────
 
-def call_groq(system_prompt: str, user_message: str, max_tokens: int = 512, response_format: dict = None) -> str:
-    """Wrapper sederhana untuk Groq Chat Completions."""
-    api_key_preview = f"{groq_client.api_key[:8]}...{groq_client.api_key[-4:]}" if groq_client.api_key else "None"
-    print(f"\n[GROQ API TRACE] Memanggil model: '{GROQ_MODEL}' menggunakan key: {api_key_preview}")
+def _is_reasoning_model(model: str) -> bool:
+    """gpt-oss models 'think' before answering; those reasoning tokens count toward max_tokens."""
+    return "gpt-oss" in model.lower()
+
+
+def _retry_after_seconds(err: Exception) -> float:
+    """Ambil lama tunggu dari header 'retry-after' Groq (jika ada)."""
     try:
-        kwargs = {
-            "model": GROQ_MODEL,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_message},
-            ],
-            "max_tokens": max_tokens,
-            "temperature": 0.1,
-        }
-        if response_format:
-            kwargs["response_format"] = response_format
-            
-        response = groq_client.chat.completions.create(**kwargs)
-        print(f"[GROQ API TRACE] SUCCESS! API hit berhasil.")
-        return response.choices[0].message.content.strip()
-    except Exception as e:
-        print(f"[GROQ API TRACE] FAILED! Error saat memanggil Groq: {e}")
-        raise
+        return float(err.response.headers.get("retry-after"))
+    except Exception:
+        return DEFAULT_COOLDOWN_SECONDS
+
+
+def _strip_think(text: str) -> str:
+    """Beberapa model (mis. Qwen) bisa menyertakan <think>...</think> di jawaban; buang bagian itu."""
+    return re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
+
+
+def call_groq(system_prompt: str, user_message: str, max_tokens: int = 512, response_format: dict = None,
+              reasoning_effort: str | None = None) -> str:
+    """Panggil Groq Chat Completions. Jika kena rate limit (429) atau model tidak tersedia (404),
+    otomatis pindah ke key lain lalu ke model cadangan."""
+    last_error = None
+    for model in GROQ_MODELS:
+        for key_idx, client in enumerate(_groq_clients):
+            if _cooldown_until.get((key_idx, model), 0) > time.time():
+                continue  # kombinasi ini masih kena limit, lewati
+
+            key_preview = f"{client.api_key[:8]}...{client.api_key[-4:]}" if client.api_key else "None"
+            print(f"\n[GROQ API TRACE] Memanggil model: '{model}' menggunakan key #{key_idx + 1}: {key_preview}")
+            kwargs = {
+                "model": model,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message},
+                ],
+                "max_tokens": max_tokens,
+                "temperature": 0.1,
+            }
+            if response_format:
+                kwargs["response_format"] = response_format
+            # reasoning_effort hanya diterima model reasoning (gpt-oss)
+            if reasoning_effort and _is_reasoning_model(model):
+                kwargs["reasoning_effort"] = reasoning_effort
+
+            try:
+                response = client.chat.completions.create(**kwargs)
+                if response.choices[0].finish_reason == "length":
+                    # Jawaban terpotong karena batas token habis -> ulangi sekali dengan batas 2x
+                    kwargs["max_tokens"] = min(max_tokens * 2, 8000)
+                    print(f"[GROQ API TRACE] TERPOTONG (finish_reason=length, {max_tokens} token) "
+                          f"→ ulangi dengan max_tokens={kwargs['max_tokens']}")
+                    response = client.chat.completions.create(**kwargs)
+                    if response.choices[0].finish_reason == "length":
+                        print(f"[GROQ API TRACE] PERINGATAN: jawaban masih terpotong setelah diulang")
+                print(f"[GROQ API TRACE] SUCCESS! API hit berhasil ({model}, "
+                      f"{response.usage.completion_tokens} token).")
+                return _strip_think(response.choices[0].message.content or "")
+            except groq.RateLimitError as e:
+                wait = _retry_after_seconds(e)
+                _cooldown_until[(key_idx, model)] = time.time() + wait
+                print(f"[GROQ API TRACE] RATE LIMIT {model} key #{key_idx + 1} (coba lagi dalam {wait:.0f}s) → pindah ke cadangan")
+                last_error = e
+            except groq.NotFoundError as e:
+                # model tidak ada / tidak bisa diakses dengan key ini
+                _cooldown_until[(key_idx, model)] = time.time() + 3600
+                print(f"[GROQ API TRACE] MODEL TIDAK TERSEDIA {model} key #{key_idx + 1} → pindah ke cadangan")
+                last_error = e
+            except (groq.APIConnectionError, groq.InternalServerError) as e:
+                print(f"[GROQ API TRACE] GANGGUAN SERVER/KONEKSI {model}: {e} → coba berikutnya")
+                last_error = e
+            except Exception as e:
+                # error lain (mis. 400 JSON tidak valid) bukan masalah kuota → teruskan ke pemanggil
+                print(f"[GROQ API TRACE] FAILED! Error saat memanggil Groq: {e}")
+                raise
+
+    print("[GROQ API TRACE] SEMUA key/model sedang kena limit atau tidak tersedia.")
+    raise last_error or RuntimeError("Tidak ada Groq API key/model yang bisa dipakai")
 
 
 # ─── 1. Parse Intent via Groq ────────────────────────────────────────────────
@@ -94,7 +180,7 @@ Schema database:
   * year         : INTEGER
   * month        : INTEGER
   * date         : DATE (tanggal kejadian, format YYYY-MM-DD — GUNAKAN INI untuk urutan terbaru/terakhir)
-  * time         : TIME (waktu kejadian)
+  * time         : TIME (jam kejadian; NULL jika jam tidak tercatat di data sumber)
   * magnitude    : FLOAT
   * depth        : FLOAT
   * depth_category: TEXT ('dangkal', 'menengah', 'dalam')
@@ -241,18 +327,36 @@ def parse_intent(question: str, last_intent: dict | None = None, last_sql: str |
         f"[PERTANYAAN BARU]\n"
         f"{question}"
     )
-    try:
-        text = call_groq(INTENT_SYSTEM, user_msg, max_tokens=400, response_format={"type": "json_object"})
+    # Reasoning models (gpt-oss) spend tokens "thinking" before writing the JSON, and those
+    # tokens count toward max_tokens. With a small budget the model can run out before
+    # emitting any JSON -> Groq returns 400 json_validate_failed. So: give it room, keep
+    # reasoning short (intent parsing is classification, not deep reasoning), and retry once.
+    MAX_ATTEMPTS = 2
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        text = None
+        try:
+            text = call_groq(INTENT_SYSTEM, user_msg, max_tokens=1500,
+                             response_format={"type": "json_object"}, reasoning_effort="low")
 
-        parsed = json.loads(text)
-        with open("intent_debug.log", "a", encoding="utf-8") as f:
-            f.write(f"SUCCESS\nQ: {question}\nLAST_INTENT: {last_intent_str[:300]}\nRAW: {text}\nPARSED: {parsed}\n\n")
-        return parsed
-    except Exception as e:
-        with open("intent_debug.log", "a", encoding="utf-8") as f:
-            f.write(f"ERROR: {e}\nQ: {question}\nRAW: {text if 'text' in locals() else 'None'}\n\n")
-        print(f"[PARSE INTENT ERROR] {e}")
-        return {"intent": "general", "filters": {}, "limit": 10}
+            parsed = json.loads(text)
+            with open("intent_debug.log", "a", encoding="utf-8") as f:
+                f.write(f"SUCCESS (attempt {attempt})\nQ: {question}\nLAST_INTENT: {last_intent_str[:300]}\nRAW: {text}\nPARSED: {parsed}\n\n")
+            return parsed
+        except Exception as e:
+            with open("intent_debug.log", "a", encoding="utf-8") as f:
+                f.write(f"ERROR (attempt {attempt}/{MAX_ATTEMPTS}): {e}\nQ: {question}\nRAW: {text}\n\n")
+            print(f"[PARSE INTENT ERROR] attempt {attempt}/{MAX_ATTEMPTS}: {e}")
+
+    return {"intent": "general", "filters": {}, "limit": 10}
+
+
+def _is_max_magnitude_location_question(question: str) -> bool:
+    """Recognize direct questions asking where the strongest recorded quake occurred."""
+    normalized = re.sub(r"\s+", " ", question.lower()).strip()
+    asks_magnitude = re.search(r"\b(magnitudo|magnitude)\b", normalized)
+    asks_maximum = re.search(r"\b(terbesar|tertinggi|maksimum|maksimal|maximal|terkuat)\b", normalized)
+    asks_location = re.search(r"\b(di mana|dimana|lokasi|terjadi)\b", normalized)
+    return bool(asks_magnitude and asks_maximum and asks_location)
 
 
 # ─── 2. Build SQL dari Intent ─────────────────────────────────────────────────
@@ -305,6 +409,10 @@ def build_sql(intent: dict) -> tuple[str, list]:
         where_parts.append("magnitude <= %s")
         params.append(float(filters["max_magnitude"]))
 
+    if intent_type in ("max", "min"):
+        extreme_metric = metric if metric in ("magnitude", "depth") else "magnitude"
+        where_parts.append(f"{extreme_metric} IS NOT NULL")
+
     where = ("WHERE " + " AND ".join(where_parts)) if where_parts else ""
 
     # Logic SQL sesuai dengan struktur data
@@ -336,7 +444,7 @@ def build_sql(intent: dict) -> tuple[str, list]:
         forced_dir = "DESC" if intent_type == "max" else "ASC"
         
         if order_col == "date":
-            group = f"ORDER BY date {forced_dir}, time {forced_dir}"
+            group = f"ORDER BY date {forced_dir}, time {forced_dir} NULLS LAST"
         else:
             group = f"ORDER BY {order_col} {forced_dir}"
         try:
@@ -353,7 +461,7 @@ def build_sql(intent: dict) -> tuple[str, list]:
         list_order_dir = order_dir if order_dir in SAFE_DIRECTIONS else "DESC"
         
         if list_order_col == "date":
-            group = f"ORDER BY date {list_order_dir}, time {list_order_dir}"
+            group = f"ORDER BY date {list_order_dir}, time {list_order_dir} NULLS LAST"
         else:
             group = f"ORDER BY {list_order_col} {list_order_dir}"
         try:
@@ -374,6 +482,24 @@ def build_sql(intent: dict) -> tuple[str, list]:
 
 
 # ─── 3. Format Data sebagai Context ──────────────────────────────────────────
+
+TIME_UNKNOWN = "tidak tercatat"
+HARI_ID = {"Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu", "Thursday": "Kamis",
+           "Friday": "Jumat", "Saturday": "Sabtu", "Sunday": "Minggu"}
+
+
+def format_date_time_rows(rows: list) -> list:
+    """Convert DATE/TIME values from the DB into display strings, in place.
+    date -> DD/MM/YYYY ; time -> HH:MM:SS, or "tidak tercatat" when the source has no time
+    of day (most records before 2017 only have a date)."""
+    for row in rows:
+        if "date" in row and hasattr(row["date"], "strftime"):
+            row["date"] = row["date"].strftime("%d/%m/%Y")
+        if "time" in row:
+            t = row["time"]
+            row["time"] = t.strftime("%H:%M:%S") if hasattr(t, "strftime") else (t or TIME_UNKNOWN)
+    return rows
+
 
 def format_data(data: list, intent: dict) -> str:
     if not data: return "Tidak ada data yang ditemukan."
@@ -426,12 +552,27 @@ def format_data(data: list, intent: dict) -> str:
             lines.append(f"  → Tahun dengan kejadian TERBANYAK: {max_count_row.get('year')} ({max_count_row.get('count')} kejadian)")
             lines.append(f"  → Tahun dengan kejadian PALING SEDIKIT: {min_count_row.get('year')} ({min_count_row.get('count')} kejadian)")
             lines.append(f"  → Tahun dengan magnitudo MAX tertinggi: {max_mag_row.get('year')} (M{max_mag_row.get('max_magnitude')})")
+    elif group_by == "month":
+        lines.append("📊 Tren gempa per bulan (SEMUA baris, cetak persis seperti tabel ini sebelum insight):")
+        lines.append("| Bulan | Total Kejadian | Rata-rata Magnitudo |")
+        lines.append("|---|---|---|")
+        for row in data:
+            label = row.get('month_name') or row.get('month')
+            lines.append(f"| {label} | {row.get('count')} | {row.get('avg_magnitude')} |")
+
+        if data:
+            max_count_row = max(data, key=lambda r: int(r.get('count', 0)))
+            min_count_row = min(data, key=lambda r: int(r.get('count', 0)))
+            lines.append(f"\n📌 FAKTA TERVERIFIKASI (untuk insight):")
+            lines.append(f"  → Bulan dengan kejadian TERBANYAK: {max_count_row.get('month_name') or max_count_row.get('month')} ({max_count_row.get('count')} kejadian)")
+            lines.append(f"  → Bulan dengan kejadian PALING SEDIKIT: {min_count_row.get('month_name') or min_count_row.get('month')} ({min_count_row.get('count')} kejadian)")
     elif group_by == "day_of_week":
         lines.append("📅 Tren gempa per hari (cetak sebagai tabel):")
         lines.append("| Hari | Total Kejadian | Rata-rata Magnitudo |")
         lines.append("|---|---|---|")
         for row in data:
-            lines.append(f"| {row.get('day_of_week')} | {row.get('count')} | {row.get('avg_magnitude')} |")
+            hari = HARI_ID.get(row.get('day_of_week'), row.get('day_of_week'))
+            lines.append(f"| {hari} | {row.get('count')} | {row.get('avg_magnitude')} |")
     elif group_by == "place":
         lines.append("🗺️ Distribusi gempa per provinsi (cetak sebagai tabel):")
         lines.append("| Provinsi | Total Kejadian | Rata-rata Magnitudo |")
@@ -623,9 +764,17 @@ def generate_response(question: str, context: str, history: list, intent: dict =
             f"Pertanyaan User: {question}\n\nJawaban:"
         )
     try:
-        return call_groq(system_prompt, user_msg, max_tokens=600)
+        # Model reasoning (gpt-oss) memakai token untuk "berpikir" dari jatah max_tokens yang sama.
+        # Dengan 600 token, berpikirnya saja bisa ~300-600 token -> jawaban terpotong / kosong.
+        # Menyusun jawaban dari data yang sudah diberikan tidak butuh penalaran panjang -> effort "low".
+        return call_groq(system_prompt, user_msg, max_tokens=3000, reasoning_effort="low")
+    except groq.RateLimitError as e:
+        print(f"[GENERATE ERROR] {e}")
+        return ("Maaf, layanan AI sedang mencapai batas penggunaan untuk semua model yang tersedia. "
+                "Silakan coba lagi dalam beberapa menit.")
     except Exception as e:
-        return f"Error: {e}"
+        print(f"[GENERATE ERROR] {e}")
+        return "Maaf, terjadi gangguan saat menghubungi layanan AI. Silakan coba lagi."
 
 
 # ─── 5. Numeric Extraction ───────────────────────────────────────────────────
@@ -762,7 +911,19 @@ def process_query(question: str, history: list = [], session_id: str = None) -> 
         last_intent = last_cache
         last_sql = None
 
-    intent = parse_intent(question, last_intent=last_intent, last_sql=last_sql, history=history)
+    fast_max_magnitude_location = _is_max_magnitude_location_question(question)
+    if fast_max_magnitude_location:
+        intent = {
+            "intent": "max",
+            "metric": "magnitude",
+            "filters": {},
+            "group_by": None,
+            "order_by": "magnitude",
+            "order_dir": "DESC",
+            "limit": 1,
+        }
+    else:
+        intent = parse_intent(question, last_intent=last_intent, last_sql=last_sql, history=history)
     intent_type = intent.get("intent", "general")
     
     inherited_context_str = None
@@ -908,7 +1069,7 @@ def process_query(question: str, history: list = [], session_id: str = None) -> 
                 sql_single, params_single = "SELECT COUNT(*) FROM earthquakes WHERE place ILIKE %s", [f"%{place_name}%"]
                 print(f"  [SQL BUILD ERROR-{place_name}] {e}")
 
-            data_single = execute_query(sql_single, params_single)
+            data_single = format_date_time_rows(execute_query(sql_single, params_single))
             print(f"  [DATA-{place_name}] {len(data_single)} rows")
             results_per_place.append((place_name, data_single))
 
@@ -936,7 +1097,7 @@ def process_query(question: str, history: list = [], session_id: str = None) -> 
         return {
             "answer": final_answer,
             "validated": validated,
-            "source": "supabase",
+            "source": "database",
             "method": "comparison",
             "sql_query": all_sql,
             "data_count": total_rows,
@@ -952,7 +1113,7 @@ def process_query(question: str, history: list = [], session_id: str = None) -> 
         print(f"[SQL BUILD ERROR] {e}")
         sql, params = "SELECT COUNT(*) FROM earthquakes", []
 
-    db_data = execute_query(sql, params)
+    db_data = format_date_time_rows(execute_query(sql, params))
     print(f"[DATA] Returned {len(db_data)} rows")
 
     context = format_data(db_data, intent)
@@ -961,10 +1122,22 @@ def process_query(question: str, history: list = [], session_id: str = None) -> 
     # tanpa perlu rekonstruksi pertanyaan secara manual.
     effective_question = question
 
-    raw_answer = generate_response(effective_question, context, history, intent=intent)
+    if fast_max_magnitude_location:
+        if db_data and db_data[0].get("place") and db_data[0].get("magnitude") is not None:
+            top_quake = db_data[0]
+            final_answer = (
+                f"Gempa dengan magnitudo maksimum dalam data terjadi di {top_quake['place']} "
+                f"pada {top_quake.get('date') or 'tanggal yang tidak tercatat'}, "
+                f"dengan magnitudo M{top_quake['magnitude']}."
+            )
+        else:
+            final_answer = "Saya tidak menemukan catatan gempa dengan magnitudo yang valid."
+        validated = True
+    else:
+        raw_answer = generate_response(effective_question, context, history, intent=intent)
 
-    # Validation & Potential Correction
-    validated, final_answer = validate_response(effective_question, raw_answer, db_data, intent, history)
+        # Validation & Potential Correction
+        validated, final_answer = validate_response(effective_question, raw_answer, db_data, intent, history)
     print(f"[VALIDATION] validated={validated}")
 
     # ── Simpan intent ke cache untuk inheritance sesi berikutnya ─────────────
@@ -977,7 +1150,7 @@ def process_query(question: str, history: list = [], session_id: str = None) -> 
     return {
         "answer": final_answer,
         "validated": validated,
-        "source": "supabase",
+        "source": "database",
         "method": "sql-comparison" if intent_type == "comparison" else intent_type,
         "sql_query": sql,
         "data_count": len(db_data),

@@ -7452,3 +7452,280 @@ LAST_INTENT: (sesi baru)
 RAW: {"intent":"count","metric":null,"filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"place","order_by":"count","order_dir":"DESC","limit":10}
 PARSED: {'intent': 'count', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'place', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
 
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: kapan gempa terbesar terjadi?
+RAW: None
+
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: dimana lokasi gempa dengan magnitudo terbesar?
+RAW: None
+
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: dimana lokasi gempa dengan magnitudo maksimum terjadi
+RAW: None
+
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: dimana lokasi gempa dengan magnitudo maksimum terjadi
+RAW: None
+
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: Berapa jumlah gempa di Jawa Barat pada tahun 2025?
+RAW: None
+
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: Berapa jumlah gempa di Jawa Barat pada tahun 2025?
+RAW: None
+
+ERROR: Error code: 400 - {'error': {'message': "Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.", 'type': 'invalid_request_error', 'code': 'json_validate_failed', 'failed_generation': ''}}
+Q: Berapa jumlah gempa di Jawa Barat pada tahun 2025?
+RAW: None
+
+SUCCESS
+Q: Berapa jumlah gempa di Jawa Barat pada tahun 2025?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":"null","filters":{"place":["Jawa Barat"],"year":2025,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"null","order_dir":"null","limit":10}
+PARSED: {'intent': 'count', 'metric': 'null', 'filters': {'place': ['Jawa Barat'], 'year': 2025, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'null', 'order_dir': 'null', 'limit': 10}
+
+SUCCESS
+Q: Wilayah mana yang paling sering gempa?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":null,"filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"place","order_by":"count","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'place', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS
+Q: tahun berapa gempa paling banyak terjadi
+LAST_INTENT: {
+  "intent": "count",
+  "metric": null,
+  "filters": {
+    "place": null,
+    "year": null,
+    "month": null,
+    "depth_category": null,
+    "min_magnitude": null,
+    "max_magnitude": null
+  },
+  "group_by": "place",
+  "order_by": "count",
+  "order_dir": "DESC",
+  "limit": 10
+}
+RAW: {"intent":"count","metric":null,"filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"year","order_by":"count","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'year', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Berapa jumlah gempa di Jawa Barat pada tahun 2025?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":"null","filters":{"place":["Jawa Barat"],"year":[2025],"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"null","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': 'null', 'filters': {'place': ['Jawa Barat'], 'year': [2025], 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'null', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Sebutkan 3 gempa terbesar di Aceh
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":"null","filters":{"place":"Aceh","year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"magnitude","order_dir":"DESC","limit":3}
+PARSED: {'intent': 'list', 'metric': 'null', 'filters': {'place': 'Aceh', 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'magnitude', 'order_dir': 'DESC', 'limit': 3}
+
+SUCCESS (attempt 1)
+Q: Rata-rata magnitudo gempa di Sulawesi Tengah 2023
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"average","metric":"magnitude","filters":{"place":["Sulawesi Tengah"],"year":[2023],"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":null,"order_dir":"DESC","limit":10}
+PARSED: {'intent': 'average', 'metric': 'magnitude', 'filters': {'place': ['Sulawesi Tengah'], 'year': [2023], 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Rata-rata kedalaman gempa di Jawa Timur
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"average","metric":"depth","filters":{"place":["Jawa Timur"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":null,"order_dir":"DESC","limit":10}
+PARSED: {'intent': 'average', 'metric': 'depth', 'filters': {'place': ['Jawa Timur'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: kalau di sumatera selatan?
+LAST_INTENT: {
+  "intent": "average",
+  "metric": "depth",
+  "filters": {
+    "place": [
+      "Jawa Timur"
+    ],
+    "year": null,
+    "month": null,
+    "depth_category": null,
+    "min_magnitude": null,
+    "max_magnitude": null
+  },
+  "group_by": null,
+  "order_by": null,
+  "order_dir": "DESC",
+  "limit": 1
+RAW: {"intent":"average","metric":"depth","filters":{"place":["Sumatera Selatan"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":null,"order_dir":"DESC","limit":10}
+PARSED: {'intent': 'average', 'metric': 'depth', 'filters': {'place': ['Sumatera Selatan'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Berapa jumlah gempa di Aceh pada tahun 2023?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":"null","filters":{"place":["Aceh"],"year":[2023],"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"null","order_dir":"null","limit":10}
+PARSED: {'intent': 'count', 'metric': 'null', 'filters': {'place': ['Aceh'], 'year': [2023], 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'null', 'order_dir': 'null', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Provinsi mana yang paling sering mengalami gempa?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":"count","filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"place","order_by":"count","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': 'count', 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'place', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Berapa rata-rata magnitudo gempa di Sulawesi Tengah tahun 2022?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"average","metric":"magnitude","filters":{"place":["Sulawesi Tengah"],"year":[2022],"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":null,"order_dir":"DESC","limit":10}
+PARSED: {'intent': 'average', 'metric': 'magnitude', 'filters': {'place': ['Sulawesi Tengah'], 'year': [2022], 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': 'DESC', 'limit': 10}
+
+ERROR (attempt 1/2): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kasz91c7ec789gchfcm55av2` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 4060, Requested 4116. Please try again in 1.319999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+Q: Berapa rata-rata kedalaman gempa di Papua?
+RAW: None
+
+SUCCESS (attempt 2)
+Q: Berapa rata-rata kedalaman gempa di Papua?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"average","metric":"depth","filters":{"place":["Papua"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":null,"order_dir":"ASC","limit":10}
+PARSED: {'intent': 'average', 'metric': 'depth', 'filters': {'place': ['Papua'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': 'ASC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Di mana gempa terbesar yang pernah tercatat di Indonesia?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"max","metric":"magnitude","filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"magnitude","order_dir":"DESC","limit":1}
+PARSED: {'intent': 'max', 'metric': 'magnitude', 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'magnitude', 'order_dir': 'DESC', 'limit': 1}
+
+SUCCESS (attempt 1)
+Q: Berapa kedalaman gempa paling dalam di Maluku?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"max","metric":"depth","filters":{"place":["Maluku"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"depth","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'max', 'metric': 'depth', 'filters': {'place': ['Maluku'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'depth', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Berapa magnitudo gempa terkecil di Jawa Timur tahun 2024?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"min","metric":"magnitude","filters":{"place":"Jawa Timur","year":2024,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"magnitude","order_dir":"ASC","limit":10}
+PARSED: {'intent': 'min', 'metric': 'magnitude', 'filters': {'place': 'Jawa Timur', 'year': 2024, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'magnitude', 'order_dir': 'ASC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Berapa kedalaman gempa paling dangkal di Bali?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"min","metric":"depth","filters":{"place":["Bali"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"depth","order_dir":"ASC","limit":10}
+PARSED: {'intent': 'min', 'metric': 'depth', 'filters': {'place': ['Bali'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'depth', 'order_dir': 'ASC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Sebutkan 5 gempa terbesar di Sumatera Barat
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":"magnitude","filters":{"place":"Sumatera Barat","year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"magnitude","order_dir":"DESC","limit":5}
+PARSED: {'intent': 'list', 'metric': 'magnitude', 'filters': {'place': 'Sumatera Barat', 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'magnitude', 'order_dir': 'DESC', 'limit': 5}
+
+SUCCESS (attempt 1)
+Q: Tampilkan 3 gempa terbaru di Nusa Tenggara Timur
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":"null","filters":{"place":"Nusa Tenggara Timur","year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"date","order_dir":"DESC","limit":3}
+PARSED: {'intent': 'list', 'metric': 'null', 'filters': {'place': 'Nusa Tenggara Timur', 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'date', 'order_dir': 'DESC', 'limit': 3}
+
+SUCCESS (attempt 1)
+Q: Bagaimana tren jumlah gempa per tahun di Jawa Barat dalam 10 tahun terakhir?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"trend","metric":"count","filters":{"place":"Jawa Barat","year":[2017,2026],"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"year","order_by":"count","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'trend', 'metric': 'count', 'filters': {'place': 'Jawa Barat', 'year': [2017, 2026], 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'year', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Bagaimana frekuensi gempa per bulan di Indonesia tahun 2024?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"trend","metric":"null","filters":{"place":null,"year":2024,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"month","order_by":"null","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'trend', 'metric': 'null', 'filters': {'place': None, 'year': 2024, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'month', 'order_by': 'null', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Beri tahu aku tentang gempa di Papua Barat
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"general","metric":"null","filters":{"place":["Papua Barat"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"null","order_dir":"null","limit":10}
+PARSED: {'intent': 'general', 'metric': 'null', 'filters': {'place': ['Papua Barat'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'null', 'order_dir': 'null', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Bagaimana kondisi gempa di Sulawesi Utara?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"general","metric":"null","filters":{"place":["Sulawesi Utara"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"null","order_dir":"null","limit":10}
+PARSED: {'intent': 'general', 'metric': 'null', 'filters': {'place': ['Sulawesi Utara'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'null', 'order_dir': 'null', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Apa itu gempa megathrust?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"knowledge","metric":null,"filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":null,"order_dir":"ASC","limit":10}
+PARSED: {'intent': 'knowledge', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': 'ASC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Apa yang harus dilakukan saat terjadi gempa?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"knowledge","metric":null,"filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":null,"order_dir":"DESC","limit":10}
+PARSED: {'intent': 'knowledge', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': None, 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Bagaimana frekuensi gempa per bulan di Indonesia tahun 2024?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"trend","metric":"null","filters":{"place":null,"year":2024,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"month","order_by":"month","order_dir":"ASC","limit":10}
+PARSED: {'intent': 'trend', 'metric': 'null', 'filters': {'place': None, 'year': 2024, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'month', 'order_by': 'month', 'order_dir': 'ASC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: pada tahun 2006 bandingkan gempa di Sumatera Barat dengan di Jawa Timur? Mana yang paling sering terjadi gempa?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":"null","filters":{"place":["Sumatera Barat","Jawa Timur"],"year":2006,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"place","order_by":"count","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': 'null', 'filters': {'place': ['Sumatera Barat', 'Jawa Timur'], 'year': 2006, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'place', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Di mana gempa terbesar yang pernah tercatat di Indonesia?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"max","metric":"magnitude","filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"magnitude","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'max', 'metric': 'magnitude', 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'magnitude', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Berapa jumlah gempa di Bali tahun 2024?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":"null","filters":{"place":["Bali"],"year":[2024],"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"null","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': 'null', 'filters': {'place': ['Bali'], 'year': [2024], 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'null', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Kapan gempa terbaru di Indonesia?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":"null","filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"null","order_by":"date","order_dir":"DESC","limit":1}
+PARSED: {'intent': 'list', 'metric': 'null', 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'null', 'order_by': 'date', 'order_dir': 'DESC', 'limit': 1}
+
+SUCCESS (attempt 1)
+Q: Sebutkan 3 gempa terbesar di Maluku tahun 2007
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":"magnitude","filters":{"place":"Maluku","year":2007,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"magnitude","order_dir":"DESC","limit":3}
+PARSED: {'intent': 'list', 'metric': 'magnitude', 'filters': {'place': 'Maluku', 'year': 2007, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'magnitude', 'order_dir': 'DESC', 'limit': 3}
+
+ERROR (attempt 1/2): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kasz91c7ec789gchfcm55av2` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198255, Requested 3717. Please try again in 14m11.904s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+Q: Hari apa paling sering terjadi gempa?
+RAW: None
+
+ERROR (attempt 2/2): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kasz91c7ec789gchfcm55av2` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198254, Requested 3717. Please try again in 14m11.472s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+Q: Hari apa paling sering terjadi gempa?
+RAW: None
+
+ERROR (attempt 1/2): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kasz91c7ec789gchfcm55av2` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197649, Requested 3730. Please try again in 9m55.728s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+Q: Sebutkan 5 gempa terbesar di Sumatera Barat
+RAW: None
+
+ERROR (attempt 2/2): Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01kasz91c7ec789gchfcm55av2` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197648, Requested 4167. Please try again in 13m4.079999999s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+Q: Sebutkan 5 gempa terbesar di Sumatera Barat
+RAW: None
+
+SUCCESS (attempt 1)
+Q: Hari apa paling sering terjadi gempa?
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"count","metric":null,"filters":{"place":null,"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":"day_of_week","order_by":"count","order_dir":"DESC","limit":10}
+PARSED: {'intent': 'count', 'metric': None, 'filters': {'place': None, 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': 'day_of_week', 'order_by': 'count', 'order_dir': 'DESC', 'limit': 10}
+
+SUCCESS (attempt 1)
+Q: Sebutkan 5 gempa terbesar di Sumatera Barat
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":null,"filters":{"place":["Sumatera Barat"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"magnitude","order_dir":"DESC","limit":5}
+PARSED: {'intent': 'list', 'metric': None, 'filters': {'place': ['Sumatera Barat'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'magnitude', 'order_dir': 'DESC', 'limit': 5}
+
+SUCCESS (attempt 1)
+Q: Tampilkan 3 gempa terbaru di Nusa Tenggara Timur
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":null,"filters":{"place":["Nusa Tenggara Timur"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"date","order_dir":"DESC","limit":3}
+PARSED: {'intent': 'list', 'metric': None, 'filters': {'place': ['Nusa Tenggara Timur'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'date', 'order_dir': 'DESC', 'limit': 3}
+

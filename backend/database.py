@@ -1,5 +1,7 @@
 import os
+import re
 import urllib.parse
+from datetime import date, time as dtime
 import psycopg2
 from psycopg2 import pool
 from psycopg2.extras import RealDictCursor
@@ -11,14 +13,19 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 
 
 url = urllib.parse.urlparse(DATABASE_URL)
+# Local PostgreSQL usually has no SSL; remote hosts (e.g. Supabase) require it.
+# Override with DB_SSLMODE in .env if needed.
+DB_SSLMODE = os.getenv("DB_SSLMODE") or (
+    "disable" if url.hostname in ("localhost", "127.0.0.1", "::1") else "require"
+)
 db_pool = psycopg2.pool.ThreadedConnectionPool(
     1, 10,  # min_conn, max_conn
     dbname=url.path[1:],
     user=url.username,
-    password=url.password,
+    password=urllib.parse.unquote(url.password or ""),
     host=url.hostname,
-    port=url.port,
-    sslmode="require",
+    port=url.port or 5432,
+    sslmode=DB_SSLMODE,
     cursor_factory=RealDictCursor,
 )
 
@@ -143,9 +150,33 @@ def get_next_earthquake_id() -> int:
     )
     return int(rows[0]["next_id"]) if rows else 1
 
+def _normalize_date_time(row: dict) -> dict:
+    """Ubah date/time dari form admin / upload CSV ke tipe kolom DATE & TIME.
+    date: "d/m/yyyy" (format form admin & CSV transform) atau "yyyy-mm-dd"
+    time: "HH:MM:SS" atau "yyyy-mm-dd HH:MM:SS[.fff]" -> ambil jamnya saja; kosong -> NULL"""
+    row = dict(row)
+    d = row.get("date")
+    if isinstance(d, str):
+        d = d.strip()
+        m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})$", d)
+        if m:
+            row["date"] = date(int(m[1]), int(m[2]), int(m[3]))
+        else:
+            m = re.match(r"^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})$", d)
+            if not m:
+                raise ValueError(f"Format tanggal tidak dikenali: '{d}' (gunakan d/m/yyyy atau yyyy-mm-dd)")
+            row["date"] = date(int(m[3]), int(m[2]), int(m[1]))
+    t = row.get("time")
+    if isinstance(t, str):
+        m = re.search(r"(\d{1,2}):(\d{2})(?::(\d{2}))?", t)
+        row["time"] = dtime(int(m[1]), int(m[2]), int(m[3] or 0)) if m else None
+    return row
+
+
 def insert_earthquake(data: dict) -> bool:
     """Insert satu baris data gempa. Return True jika berhasil."""
     try:
+        data = _normalize_date_time(data)
         execute_write(
             """
             INSERT INTO earthquakes
@@ -176,6 +207,7 @@ def insert_earthquakes_batch(rows: list[dict]) -> dict:
     for i, row in enumerate(rows):
         conn = db_pool.getconn()
         try:
+            row = _normalize_date_time(row)
             with conn.cursor() as cur:
                 cur.execute(
                     """

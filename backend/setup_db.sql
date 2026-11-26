@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS messages (
 CREATE TABLE IF NOT EXISTS earthquakes (
     id TEXT PRIMARY KEY,
     place TEXT,
-    date TEXT,
+    date DATE,            -- tanggal kejadian (YYYY-MM-DD)
     month INTEGER,
     month_name TEXT,
     year INTEGER,
@@ -33,7 +33,7 @@ CREATE TABLE IF NOT EXISTS earthquakes (
     magnitude FLOAT,
     depth FLOAT,
     depth_category TEXT,  -- nilai: 'dangkal', 'menengah', 'dalam' (lowercase)
-    time TEXT
+    time TIME             -- jam kejadian (HH:MM:SS); NULL = jam tidak tercatat di data sumber
 );
 
 -- 4. Indexes untuk performa query
