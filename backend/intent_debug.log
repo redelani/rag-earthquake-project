@@ -7729,3 +7729,9 @@ LAST_INTENT: (sesi baru)
 RAW: {"intent":"list","metric":null,"filters":{"place":["Nusa Tenggara Timur"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"date","order_dir":"DESC","limit":3}
 PARSED: {'intent': 'list', 'metric': None, 'filters': {'place': ['Nusa Tenggara Timur'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'date', 'order_dir': 'DESC', 'limit': 3}
 
+SUCCESS (attempt 1)
+Q: Sebutkan 5 gempa terbesar di Sumatera Barat
+LAST_INTENT: (sesi baru)
+RAW: {"intent":"list","metric":null,"filters":{"place":["Sumatera Barat"],"year":null,"month":null,"depth_category":null,"min_magnitude":null,"max_magnitude":null},"group_by":null,"order_by":"magnitude","order_dir":"DESC","limit":5}
+PARSED: {'intent': 'list', 'metric': None, 'filters': {'place': ['Sumatera Barat'], 'year': None, 'month': None, 'depth_category': None, 'min_magnitude': None, 'max_magnitude': None}, 'group_by': None, 'order_by': 'magnitude', 'order_dir': 'DESC', 'limit': 5}
+
